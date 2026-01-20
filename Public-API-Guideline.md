@@ -1,9 +1,6 @@
 # Public API Guideline
 
 This guide presents an introduction to how systems integrate with the DataExport REST API for managing database backups.
-
-[[_TOC_]]
-
 ---
 
 ## Overview
@@ -246,13 +243,16 @@ Soft deletes a role.
 ## Connection String Formats
 
 ### SQL Server (Managed Identity)
-
+Before creating a DataSource need to contact the Operations Team to:
+- Assign Managed Identity Permissions in SQL Server
+- Check firewall has restrictions?
 ```
 Server=tcp:{server}.database.windows.net,1433;Initial Catalog={database};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;Authentication="Active Directory Default";
 ```
 
 ### PostgreSQL
-
+Before creating a DataSource need to contact the Operations Team to:
+- Check firewall has restrictions?
 ```
 Server={server};Database={database};Port=5432;User Id={username};Password={password};Ssl Mode=Require;Trust Server Certificate=true
 ```
@@ -292,30 +292,6 @@ Format: `HH:mm:ss`
 | `06:00:00` | Every 6 hours    |
 | `01:00:00` | Every 1 hour     |
 | `00:30:00` | Every 30 minutes |
-
----
-
-## Export Job Status Values
-
-| Status      | Description                       |
-| ----------- | --------------------------------- |
-| `Pending`   | Job is queued but not yet started |
-| `Running`   | Job is currently executing        |
-| `Succeeded` | Job completed successfully        |
-| `Failed`    | Job failed (check error message)  |
-
----
-
-## Error Responses
-
-All error responses follow this format:
-
-```json
-{
-  "message": "Error description",
-  "errorCode": 400
-}
-```
 
 ---
 

@@ -36,12 +36,8 @@ The DataExport system consists of three main components:
 
 ## Quick Links
 
-- [Authentication and Authorization](Authentication-and-Authorization) - How to authenticate with the API
-- [Introduction to DataExport](Introduction-to-DataExport) - System overview and architecture
-- [Public API Guideline](Public-API-Guideline) - API endpoints and usage
-- [Swagger How-to](Swagger-‐-How-to) - Using Swagger UI
-- [PostgreSQL and PostGIS](Postgresql-and-PostGIS) - PostgreSQL backup specifics
-
-## Contact
-
-Please contact Danmarks Miljøportal's support at support@miljoeportal.dk for assistance.
+- [Authentication and Authorization](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Authentication-and-Authorization) - How to authenticate with the API
+- [Introduction to DataExport](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Introduction-to-DataExport) - System overview and architecture
+- [Public API Guideline](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Public-API-Guideline) - API endpoints and usage
+- [Swagger How-to](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Swagger-%E2%80%90-How-to) - Using Swagger UI
+- [PostgreSQL and PostGIS](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Postgresql-and-PostGIS) - PostgreSQL backup specifics

@@ -2,8 +2,6 @@
 
 This guide covers PostgreSQL-specific backup operations in the DataExport system.
 
-[[_TOC_]]
-
 ---
 
 ## Overview
@@ -16,44 +14,10 @@ DataExport supports backing up Azure Database for PostgreSQL databases using `pg
 
 | Version       | Supported |
 | ------------- | --------- |
-| PostgreSQL 11 | ✅        |
-| PostgreSQL 12 | ✅        |
-| PostgreSQL 13 | ✅        |
-| PostgreSQL 14 | ✅        |
 | PostgreSQL 15 | ✅        |
 | PostgreSQL 16 | ✅        |
-
----
-
-## Backup Process
-
-### Backup Command
-
-The system uses `pg_dump` with the following options:
-
-```bash
-pg_dump --host={server} --port=5432 --username={username} --format=custom --file={output_path} {database}
-```
-
-**Options Explained:**
-
-| Option            | Description                                               |
-| ----------------- | --------------------------------------------------------- |
-| `--format=custom` | Creates a custom-format archive suitable for `pg_restore` |
-| `--host`          | Azure PostgreSQL server hostname                          |
-| `--port`          | Default PostgreSQL port (5432)                            |
-| `--username`      | Database username                                         |
-| `--file`          | Output file path                                          |
-
-### Output Format
-
-- **File Extension:** `.dump`
-- **Format:** PostgreSQL custom format (compressed)
-- **Naming Convention:** `{alias}_{version}.dump`
-- **Version Format:** `YYYYMMDD_HHMM`
-
-**Example:** `natur_20251210_0200.dump`
-
+| PostgreSQL 17 | ❌        |
+| PostgreSQL 18 | ❌        |
 ---
 
 ## Connection String Format
@@ -106,7 +70,7 @@ CREATE EXTENSION IF NOT EXISTS postgis_topology;
 
 1. PostgreSQL client tools installed (`pg_restore`)
 2. Target database created
-3. Required extensions installed (e.g., PostGIS)
+3. Required extensions installed (PostGIS)
 
 ### Restore Command
 
@@ -141,37 +105,6 @@ pg_restore \
 
 ---
 
-## Container Job Configuration
-
-The PostgreSQL backup container is configured with:
-
-| Setting             | Value                                                       |
-| ------------------- | ----------------------------------------------------------- |
-| **Container Image** | `miljoeportaludv.azurecr.io/dmp-dataexport:v1.0.0-postgres` |
-| **CPU**             | 2 cores                                                     |
-| **Memory**          | 4Gi                                                         |
-| **Timeout**         | 7200 seconds (2 hours)                                      |
-
----
-
-## Troubleshooting
-
-### Connection Issues
-
-| Error                   | Cause             | Solution                                       |
-| ----------------------- | ----------------- | ---------------------------------------------- |
-| `connection refused`    | Firewall blocking | Check Azure PostgreSQL firewall rules          |
-| `authentication failed` | Wrong credentials | Verify username/password                       |
-| `SSL required`          | Missing SSL       | Ensure `Ssl Mode=Require` in connection string |
-
-### Backup Issues
-
-| Error               | Cause               | Solution                         |
-| ------------------- | ------------------- | -------------------------------- |
-| `out of memory`     | Large database      | Increase container memory        |
-| `timeout`           | Slow database       | Increase replica timeout         |
-| `permission denied` | Insufficient rights | Grant backup permissions to user |
-
 ### Required Database Permissions
 
 ```sql
@@ -180,32 +113,11 @@ GRANT USAGE ON SCHEMA public TO {username};
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO {username};
 GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO {username};
 ```
-
----
-
-## Best Practices
-
-### Schedule Recommendations
-
-| Database Size | Recommended Schedule |
-| ------------- | -------------------- |
-| < 1 GB        | Every 6 hours        |
-| 1-10 GB       | Every 12 hours       |
-| 10-50 GB      | Daily at off-peak    |
-| > 50 GB       | Daily at night       |
-
-### Retention Guidelines
-
-| Environment | Recommended Retention |
-| ----------- | --------------------- |
-| Production  | 7-14 days             |
-| Staging     | 3-7 days              |
-| Development | 1-3 days              |
-
 ---
 
 ## Related Documentation
 
-- [Introduction to DataExport](Introduction-to-DataExport) - System architecture
-- [Public API Guideline](Public-API-Guideline) - API endpoints
-- [Authentication and Authorization](Authentication-and-Authorization) - Access control
+- [Authentication and Authorization](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Authentication-and-Authorization) - How to authenticate with the API
+- [Introduction to DataExport](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Introduction-to-DataExport) - System overview and architecture
+- [Public API Guideline](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Public-API-Guideline) - API endpoints and usage
+- [Swagger How-to](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Swagger-%E2%80%90-How-to) - Using Swagger UI

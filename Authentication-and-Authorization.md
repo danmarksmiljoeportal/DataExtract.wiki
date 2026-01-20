@@ -2,10 +2,6 @@
 
 The DataExport REST API uses **Role-Based Access Control (RBAC)** with JWT token authentication provided by Miljøportal's centralized identity provider.
 
-[[_TOC_]]
-
----
-
 ## Security and Authorization
 
 The system uses **JWT Bearer Token Authentication** with role-based authorization.
@@ -20,16 +16,19 @@ The system uses **JWT Bearer Token Authentication** with role-based authorizatio
 
 ## Connecting to the API
 
-Danmarks Miljøportal's identity provider supports OpenID Connect, a simple identity layer on top of the OAuth 2.0 protocol, which allows computing clients to verify the identity of an end-user based on the authentication performed by an authorization server.
+Danmarks Miljøportal's identity provider supports OpenID Connect, a simple identity layer on top of the OAuth 2.0 protocol, which allows computing clients to verify the identity of an end-user based on the authentication performed by an authorization server, as well as to obtain basic profile information about the end-user in an interoperable and REST-like manner. In technical terms, OpenID Connect specifies a RESTful HTTPS API, using JSON as a data format.
 
-OpenID Connect defines a discovery mechanism where an OpenID server publishes its metadata at a well-known URL. The discovery documents are available on the following URLs:
+OpenID Connect allows a range of clients, including Web-based, mobile, and JavaScript clients, to request and receive information about authenticated sessions and end-users. The specification suite is extensible, supporting optional features such as encryption of identity data, discovery of OpenID Providers, and session management.
 
-| Environment | OpenID Configuration URL                                                            |
-| ----------- | ----------------------------------------------------------------------------------- |
-| TEST        | https://log-in.test.miljoeportal.dk/runtime/oauth2/.well-known/openid-configuration |
-| PROD        | https://log-in.miljoeportal.dk/runtime/oauth2/.well-known/openid-configuration      |
+OpenID Connect defines a discovery mechanism, called OpenID Connect Discovery, where an OpenID server publishes its metadata at a well-known URL. The discovery documents are available on the following URL's for the test and production environment respectively.
 
-The identity provider supports the OAuth 2.0 / OpenID Connect flow Authorization Code. When the user returns to the client via the redirect URL, the application will get the authorization code from the URL that can be used to request an access token.
+https://log-in.test.miljoeportal.dk/runtime/oauth2/.well-known/openid-configuration
+
+https://log-in.miljoeportal.dk/runtime/oauth2/.well-known/openid-configuration
+
+The identity provider supports the OAuth 2.0 / OpenID Connect flow Authorization code. The Authorization Code grant type is used by confidential and public clients to exchange an authorization code for an access token.
+
+When the user returns to the client via the redirect URL, the application will get the authorization code from the URL that can be used to request an access token (and refresh token if needed).
 
 ---
 
@@ -92,18 +91,3 @@ The system implements **Role-Based Access Control (RBAC)** with multiple roles:
 | `sub`      | Subject identifier (unique user ID)                                        |
 
 ---
-
-## Test Users
-
-| Name                     | Role                         | Client ID           | Purpose                       |
-| ------------------------ | ---------------------------- | ------------------- | ----------------------------- |
-| USa_DMP_DataExport_Admin | miljoe_dataexport_admin      | dmp-dataexport-test | Central admin - full access   |
-| USa_DMP_DataExport_Natur | miljoe_dataexport_natur_laes | dmp-dataexport-test | Natur system read-only access |
-| USa_DMP_DataExport_Jord  | miljoe_dataexport_jord_laes  | dmp-dataexport-test | Jord system read-only access  |
-| USa_DMP_DataExport_JXL   | miljoe_dataexport_jxl_laes   | dmp-dataexport-test | JXL system read-only access   |
-| USa_DMP_DataExport_Puls  | miljoe_dataexport_puls_laes  | dmp-dataexport-test | Puls system read-only access  |
-| USa_DMP_DataExport_Vanda | miljoe_dataexport_vanda_laes | dmp-dataexport-test | Vanda system read-only access |
-
----
-
-Please contact Danmarks Miljøportal's support at support@miljoeportal.dk to get a client id and client secret for authorization.

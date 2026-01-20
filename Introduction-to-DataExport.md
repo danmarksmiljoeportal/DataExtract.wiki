@@ -2,15 +2,13 @@
 
 DataExport is a comprehensive backup management system designed to create, manage, and distribute database backups from Azure-hosted databases.
 
-[[_TOC_]]
-
 ---
 
 ## Purpose
 
 The DataExport system provides:
 
-- **Automated Database Backups** - Schedule recurring backups using Cron expressions or intervals
+- **Automated Database Backups** - Schedule recurring backups using Cron expressions
 - **Multi-Database Support** - Supports both Azure SQL Server and PostgreSQL databases
 - **Secure Storage** - Stores backups in Azure Blob Storage with managed identity authentication
 - **Role-Based Access** - Controls access to backups based on user roles
@@ -22,7 +20,7 @@ The DataExport system provides:
 
 The system consists of three main components:
 
-### 1. Web API Service (DataExportApi)
+### 1. Web API Service (b1011-api)
 
 | Property       | Value                                                   |
 | -------------- | ------------------------------------------------------- |
@@ -37,7 +35,7 @@ The system consists of three main components:
 - Generate SAS tokens for backup downloads
 - Query backup status and history
 
-### 2. Container App Job (BackupDatabaseContainer)
+### 2. Container App Job (b1011-container)
 
 | Property       | Value                               |
 | -------------- | ----------------------------------- |
@@ -48,11 +46,11 @@ The system consists of three main components:
 **Responsibilities:**
 
 - Execute `pg_dump` for PostgreSQL databases
-- Execute SqlPackage for SQL Server databases
+- Execute `bacpac` for SQL Server databases
 - Upload backup files to Azure Blob Storage
 - Send status updates to Azure Queue Storage
 
-### 3. Azure Function Worker (DataExport.Worker)
+### 3. Azure Function Worker (b1011-worker)
 
 | Property       | Value                      |
 | -------------- | -------------------------- |
@@ -66,24 +64,6 @@ The system consists of three main components:
 | `BackupSchedulerFunc` | Timer (every 5 minutes) | Checks DataSource schedules and queues backup jobs |
 | `BackupTriggerFunc` | Queue | Triggers Azure Container App Job for backup execution |
 | `UpdateExportJobStatusFunc` | Queue | Updates export job status and handles retry logic |
-
----
-
-## Data Flow
-
-```
-1. BackupSchedulerFunc (Timer Trigger)
-   └── Checks schedules → Pushes to backupschedule queue
-
-2. BackupTriggerFunc (Queue Trigger)
-   └── Creates ExportJob → Triggers Container App Job
-
-3. Container App Job
-   └── Executes backup → Uploads to Blob Storage → Sends status to queue
-
-4. UpdateExportJobStatusFunc (Queue Trigger)
-   └── Updates job status → Runs retention cleanup if successful
-```
 
 ---
 
@@ -172,6 +152,7 @@ backups/
 
 ## Related Documentation
 
-- [Authentication and Authorization](Authentication-and-Authorization) - Security and access control
-- [Public API Guideline](Public-API-Guideline) - API endpoints and usage
-- [Swagger How-to](Swagger-‐-How-to) - Using Swagger UI
+- [Authentication and Authorization](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Authentication-and-Authorization) - How to authenticate with the API
+- [Public API Guideline](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Public-API-Guideline) - API endpoints and usage
+- [Swagger How-to](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Swagger-%E2%80%90-How-to) - Using Swagger UI
+- [PostgreSQL and PostGIS](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Postgresql-and-PostGIS) - PostgreSQL backup specifics
