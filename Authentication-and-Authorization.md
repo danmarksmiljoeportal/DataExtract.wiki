@@ -22,49 +22,90 @@ OpenID Connect allows a range of clients, including Web-based, mobile, and JavaS
 
 OpenID Connect defines a discovery mechanism, called OpenID Connect Discovery, where an OpenID server publishes its metadata at a well-known URL. The discovery documents are available on the following URL's for the test and production environment respectively.
 
-https://log-in.test.miljoeportal.dk/runtime/oauth2/.well-known/openid-configuration
-
-https://log-in.miljoeportal.dk/runtime/oauth2/.well-known/openid-configuration
-
-The identity provider supports the OAuth 2.0 / OpenID Connect flow Authorization code. The Authorization Code grant type is used by confidential and public clients to exchange an authorization code for an access token.
-
-When the user returns to the client via the redirect URL, the application will get the authorization code from the URL that can be used to request an access token (and refresh token if needed).
+| Environment | Discovery URL                                                              |
+| ----------- | -------------------------------------------------------------------------- |
+| TEST        | https://log-in.test.miljoeportal.dk/runtime/oauth2/.well-known/openid-configuration |
+| PROD        | https://log-in.miljoeportal.dk/runtime/oauth2/.well-known/openid-configuration      |
 
 ---
 
-## Functional Access Control
+## Authorization Code Flow
 
-The system implements **Role-Based Access Control (RBAC)** with multiple roles:
+The identity provider supports the OAuth 2.0 / OpenID Connect **Authorization Code** flow.
 
-| Role                             | Who                    | Description                                                                                                         |
-| -------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **miljoe_dataexport_admin**      | Central administrators | Full access - can create, update, delete data sources and export jobs. Can view all export jobs across all systems. |
-| **miljoe_dataexport_natur_laes** | Natur system users     | Read-only access - can view and download export jobs for Natur system only.                                         |
-| **miljoe_dataexport_jord_laes**  | Jord system users      | Read-only access - can view and download export jobs for Jord system only.                                          |
-| **miljoe_dataexport_jxl_laes**   | JXL system users       | Read-only access - can view and download export jobs for JXL system only.                                           |
-| **miljoe_dataexport_puls_laes**  | Puls system users      | Read-only access - can view and download export jobs for Puls system only.                                          |
-| **miljoe_dataexport_vanda_laes** | Vanda system users     | Read-only access - can view and download export jobs for Vanda system only.                                         |
+### Flow Diagram
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Swagger as Swagger UI
+    participant IDP as Miljøportal IDP
+    participant API as DataExport API
+
+    User->>Swagger: 1. Open Swagger UI
+    User->>Swagger: 2. Click Authorize button
+    Swagger->>IDP: 3. Redirect to login page
+    User->>IDP: 4. Enter credentials
+    IDP->>Swagger: 5. Return JWT token (with role claim)
+    User->>Swagger: 6. Call API endpoint
+    Swagger->>API: 7. Request with Bearer token
+    API->>API: 8. Validate JWT & check role claim
+    API->>Swagger: 9. Response (based on role permissions)
+```
+
+### How It Works
+
+| Step | Action                                                                 |
+| ---- | ---------------------------------------------------------------------- |
+| 1    | Open Swagger UI at `https://dataexport.miljoeportal.dk/api/swagger/`   |
+| 2    | Click the **Authorize** button (🔓)                                    |
+| 3    | You are redirected to Miljøportal login page                           |
+| 4    | Enter your credentials and login                                       |
+| 5    | After login, you receive a JWT token with your assigned `role` claim   |
+| 6    | Use Swagger to call API endpoints                                      |
+| 7    | Swagger sends request with `Authorization: Bearer {token}`             |
+| 8    | API validates token and checks `role` claim in middleware              |
+| 9    | API returns response based on your role permissions                    |
+
+### Role-Based Authorization
+
+```mermaid
+flowchart LR
+    A[JWT Token] --> B{Check role claim}
+    B -->|miljoe_dataexport_admin| C[Admin Access]
+    B -->|miljoe_dataexport_*_laes| D[Reader Access]
+    C --> E[All Endpoints]
+    D --> F[Read-Only Endpoints]
+```
+
+> **Note:** Your role is pre-assigned by the system administrator. The `role` claim in your JWT token determines which endpoints you can access.
 
 ---
 
-## Permission Summary
+## Role-Based Access Control
 
-| Operation                         | Admin | Regular User |
-| --------------------------------- | ----- | ------------ |
-| Create/Update/Delete Data Sources | ✅    | ❌           |
-| Create/Update/Delete Export Jobs  | ✅    | ❌           |
-| View All Export Jobs              | ✅    | ❌           |
-| View Own Export Jobs              | ✅    | ✅           |
-| Download Own Backup Files         | ✅    | ✅           |
-| Trigger Manual Backup             | ✅    | ❌           |
+The system implements **Role-Based Access Control (RBAC)** with the following read roles:
+
+| Role                             | System | Description                                                |
+| -------------------------------- | ------ | ---------------------------------------------------------- |
+| **miljoe_dataexport_natur_laes** | Natur  | Read-only access - can view and download Natur backups     |
+| **miljoe_dataexport_jord_laes**  | Jord   | Read-only access - can view and download Jord backups      |
+| **miljoe_dataexport_jxl_laes**   | JXL    | Read-only access - can view and download JXL backups       |
+| **miljoe_dataexport_puls_laes**  | Puls   | Read-only access - can view and download Puls backups      |
+| **miljoe_dataexport_vanda_laes** | Vanda  | Read-only access - can view and download Vanda backups     |
 
 ---
 
-## Data Restrictions
+## User Permissions
 
-- **Admin Role (`miljoe_dataexport_admin`):** Can view and manage all export jobs across all users
-- **Regular Users:** Can only view export jobs created for their role
-- **Backup Files:** Users can only download backup files for their assigned systems
+| Operation                   | Access     |
+| --------------------------- | ---------- |
+| View backup metadata        | ✅ Allowed |
+| View backup versions        | ✅ Allowed |
+| Download assigned backups   | ✅ Allowed |
+| View backup status          | ✅ Allowed |
+
+> **Note:** Users can only access backups for their assigned system based on their role.
 
 ---
 
@@ -73,10 +114,12 @@ The system implements **Role-Based Access Control (RBAC)** with multiple roles:
 ```json
 {
   "sub": "dc9f2f12-f9d7-4f6b-80b6-360c08a81de2",
-  "role": "miljoe_dataexport_admin",
-  "name": "USa_DMP_DataExport_Admin",
+  "role": "miljoe_dataexport_natur_laes",
+  "name": "NaturSystemUser",
   "client_id": "dmp-dataexport-test",
-  "iss": "https://log-in.test.miljoeportal.dk/runtime/oauth2"
+  "iss": "https://log-in.test.miljoeportal.dk/runtime/oauth2",
+  "exp": 1736849600,
+  "iat": 1736846000
 }
 ```
 
@@ -84,10 +127,19 @@ The system implements **Role-Based Access Control (RBAC)** with multiple roles:
 
 ## Required Claims
 
-| Claim Type | Description                                                                |
-| ---------- | -------------------------------------------------------------------------- |
-| `role`     | The user's role in the DataExport system (e.g., `miljoe_dataexport_admin`) |
-| `name`     | Name of user, used to identify user in DataExport system                   |
-| `sub`      | Subject identifier (unique user ID)                                        |
+| Claim Type | Description                                                                    |
+| ---------- | ------------------------------------------------------------------------------ |
+| `sub`      | Subject identifier (unique user ID)                                            |
+| `role`     | The user's role in the DataExport system (e.g., `miljoe_dataexport_natur_laes`)|
+| `name`     | Name of user, used to identify user in DataExport system                       |
+| `exp`      | Token expiration timestamp                                                     |
+| `iat`      | Token issued at timestamp                                                      |
 
 ---
+
+## Related Documentation
+
+- [Home](Home) - System overview and endpoints
+- [Public API Guideline](Public-API-Guideline) - API endpoints and usage
+- [Swagger How-to](Swagger-‐-How-to) - Using Swagger UI
+- [PostgreSQL and PostGIS](Postgresql-and-PostGIS) - PostgreSQL backup specifics

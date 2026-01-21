@@ -117,7 +117,6 @@ GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO {username};
 
 ## Related Documentation
 
-- [Authentication and Authorization](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Authentication-and-Authorization) - How to authenticate with the API
-- [Introduction to DataExport](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Introduction-to-DataExport) - System overview and architecture
-- [Public API Guideline](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Public-API-Guideline) - API endpoints and usage
-- [Swagger How-to](https://github.com/danmarksmiljoeportal/DataExtract/wiki/Swagger-%E2%80%90-How-to) - Using Swagger UI
+- [Authentication and Authorization](Authentication-and-Authorization) - How to authenticate with the API
+- [Public API Guideline](Public-API-Guideline) - API endpoints and usage
+- [Swagger How-to](Swagger-‐-How-to) - Using Swagger UI

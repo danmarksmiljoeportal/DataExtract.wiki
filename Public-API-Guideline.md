@@ -1,15 +1,15 @@
 # Public API Guideline
 
 This guide presents an introduction to how systems integrate with the DataExport REST API for managing database backups.
+
 ---
 
 ## Overview
 
 The DataExport API provides endpoints for:
 
-- **Backup Management** - View, download, and trigger backups
-- **Data Source Management** - Configure backup sources (Admin only)
-- **Role Management** - Manage access roles (Admin only)
+- **Backup Viewing** - View backup metadata and versions
+- **Backup Download** - Download backup files for your assigned system
 
 ---
 
@@ -131,172 +131,8 @@ Returns the current status of the most recent backup execution.
 
 ---
 
-## Admin Endpoints (Requires Administrator Role)
-
-### POST /backups/{alias}/trigger
-
-Manually triggers a backup job for the specified alias.
-
-**Authorization:** Required (Administrator)
-
-**Response (Success):**
-
-```json
-{
-  "jobId": "dfea2f06-95c2-4abc-8b08-fff2b0b3f567",
-  "status": "Running",
-  "version": "20251210_1045",
-  "startTime": "2025-12-10T10:45:00Z",
-  "message": "Backup job triggered successfully"
-}
-```
-
-**Response (Job Already Running):**
-
-```json
-{
-  "error": "A backup job for alias 'natur' is already running",
-  "existingJobId": "abc123-def456-789",
-  "existingVersion": "20251210_1030"
-}
-```
-
----
-
-## Data Source Management (Admin Only)
-
-### GET /sources
-
-Retrieves all data sources.
-
-### POST /sources
-
-Creates a new data source.
-
-**Request Body:**
-
-```json
-{
-  "name": "SQL Server with Managed Identity",
-  "alias": "natur",
-  "type": "SqlServer",
-  "connectionSecret": "Server=tcp:server.database.windows.net,1433;...",
-  "schedule": "0 */6 * * *",
-  "scheduleType": "Cron",
-  "retentionCount": 7,
-  "roleId": "070e9e9f-d686-4b1f-af33-5bbb371e519a"
-}
-```
-
-**Field Descriptions:**
-
-| Field              | Description                           | Example                                           |
-| ------------------ | ------------------------------------- | ------------------------------------------------- |
-| `name`             | Descriptive name                      | `"SQL Server with Managed Identity"`              |
-| `alias`            | Unique identifier (used in API paths) | `"natur"`                                         |
-| `type`             | Database type                         | `"SqlServer"` or `"PostgreSql"`                   |
-| `connectionSecret` | Connection string                     | See connection string formats below               |
-| `schedule`         | Backup schedule                       | `"0 */6 * * *"` (Cron) or `"06:00:00"` (Interval) |
-| `scheduleType`     | Schedule type                         | `"Cron"` or `"Interval"`                          |
-| `retentionCount`   | Number of backups to keep             | `7`                                               |
-| `roleId`           | Associated role ID                    | GUID from role creation                           |
-
-### PUT /sources/{id}
-
-Updates an existing data source.
-
-### DELETE /sources/{id}
-
-Soft deletes a data source.
-
----
-
-## Role Management (Admin Only)
-
-### GET /roles
-
-Retrieves all roles.
-
-### POST /roles
-
-Creates a new role.
-
-**Request Body:**
-
-```json
-{
-  "name": "miljoe_dataexport_natur_laes",
-  "description": "Role for database backup natur"
-}
-```
-
-### PUT /roles/{id}
-
-Updates an existing role.
-
-### DELETE /roles/{id}
-
-Soft deletes a role.
-
----
-
-## Connection String Formats
-
-### SQL Server (Managed Identity)
-Before creating a DataSource need to contact the Operations Team to:
-- Assign Managed Identity Permissions in SQL Server
-- Check firewall has restrictions?
-```
-Server=tcp:{server}.database.windows.net,1433;Initial Catalog={database};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;Authentication="Active Directory Default";
-```
-
-### PostgreSQL
-Before creating a DataSource need to contact the Operations Team to:
-- Check firewall has restrictions?
-```
-Server={server};Database={database};Port=5432;User Id={username};Password={password};Ssl Mode=Require;Trust Server Certificate=true
-```
-
----
-
-## Schedule Configuration
-
-### Cron Expression Format
-
-```
-┌───────────── minute (0 - 59)
-│ ┌───────────── hour (0 - 23)
-│ │ ┌───────────── day of month (1 - 31)
-│ │ │ ┌───────────── month (1 - 12)
-│ │ │ │ ┌───────────── day of week (0 - 6)
-│ │ │ │ │
-* * * * *
-```
-
-**Examples:**
-
-| Expression    | Description                  |
-| ------------- | ---------------------------- |
-| `0 2 * * *`   | Daily at 2 AM                |
-| `0 */6 * * *` | Every 6 hours                |
-| `0 0 * * 0`   | Weekly on Sunday at midnight |
-
-### Interval Format
-
-Format: `HH:mm:ss`
-
-**Examples:**
-
-| Expression | Description      |
-| ---------- | ---------------- |
-| `06:00:00` | Every 6 hours    |
-| `01:00:00` | Every 1 hour     |
-| `00:30:00` | Every 30 minutes |
-
----
-
 ## Related Documentation
 
 - [Authentication and Authorization](Authentication-and-Authorization) - How to authenticate
 - [Swagger How-to](Swagger-‐-How-to) - Using Swagger UI
-- [Introduction to DataExport](Introduction-to-DataExport) - System architecture
+- [PostgreSQL and PostGIS](Postgresql-and-PostGIS) - PostgreSQL backup specifics
