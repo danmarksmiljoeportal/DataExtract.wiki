@@ -8,8 +8,6 @@ A guide for using Swagger UI to explore and test the DataExport API.
 
 | Environment | Swagger URL                                          |
 | ----------- | ---------------------------------------------------- |
-| UDV         | https://dataexport.udv.miljoeportal.dk/api/swagger/  |
-| TEST        | https://dataexport.test.miljoeportal.dk/api/swagger/ |
 | PROD        | https://dataexport.miljoeportal.dk/api/swagger/      |
 
 ---
