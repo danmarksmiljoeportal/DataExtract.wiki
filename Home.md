@@ -20,10 +20,6 @@ The REST API has predictable resource-oriented URLs, accepts JSON request bodies
 
 | Environment | Type    | Endpoint                                             |
 | ----------- | ------- | ---------------------------------------------------- |
-| UDV         | REST    | https://dataexport.udv.miljoeportal.dk/api/          |
-| UDV         | Swagger | https://dataexport.udv.miljoeportal.dk/api/swagger/  |
-| TEST        | REST    | https://dataexport.test.miljoeportal.dk/api/         |
-| TEST        | Swagger | https://dataexport.test.miljoeportal.dk/api/swagger/ |
 | PROD        | REST    | https://dataexport.miljoeportal.dk/api/              |
 | PROD        | Swagger | https://dataexport.miljoeportal.dk/api/swagger/      |
 
