@@ -24,7 +24,6 @@ OpenID Connect defines a discovery mechanism, called OpenID Connect Discovery, w
 
 | Environment | Discovery URL                                                              |
 | ----------- | -------------------------------------------------------------------------- |
-| TEST        | https://log-in.test.miljoeportal.dk/runtime/oauth2/.well-known/openid-configuration |
 | PROD        | https://log-in.miljoeportal.dk/runtime/oauth2/.well-known/openid-configuration      |
 
 ---
